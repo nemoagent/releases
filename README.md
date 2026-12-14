@@ -6,7 +6,7 @@ Official binary distribution. This repository does not contain the application s
 
 ## Downloads / Загрузки
 
-[GitHub Releases](https://github.com/nemoagent/releases/releases) — Linux and macOS (amd64, arm64). Verify archives with `checksums.txt` / Проверяйте архивы по `checksums.txt`.
+[Инструкция / Guide](https://nemoagent.github.io/releases/) · [GitHub Releases](https://github.com/nemoagent/releases/releases) — Linux and macOS (amd64, arm64). Verify archives with `checksums.txt` / Проверяйте архивы по `checksums.txt`.
 
 ## Docker (linux/amd64)
 

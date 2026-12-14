@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NemoAgent: руководство пользователя</title>
+<style>
+:root{--bg:#faf7f0;--fg:#2b2620;--muted:#7a6f60;--accent:#a35a1a;--card:#f1ead9;--line:#e0d5bd;--code:#efe6d1;--link:#8a4a10}
+@media (prefers-color-scheme:dark){:root{--bg:#171512;--fg:#e8e1d3;--muted:#a39886;--accent:#e0a458;--card:#201d18;--line:#37322a;--code:#26221b;--link:#e0a458}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+.layout{display:flex;gap:2.5rem;max-width:1280px;margin:0 auto;padding:0 1.25rem}
+nav.toc{display:none}
+@media (min-width:1100px){
+ nav.toc{display:block;position:sticky;top:1.5rem;align-self:flex-start;width:230px;flex:none;max-height:calc(100vh - 3rem);overflow:auto;font-size:.92rem;padding-top:2.5rem}
+}
+nav.toc strong{display:block;margin-bottom:.5rem;color:var(--muted);text-transform:uppercase;font-size:.75rem;letter-spacing:.06em}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li{margin:.15rem 0}
+nav.toc li.sub{padding-left:1rem;font-size:.88rem}
+nav.toc a{text-decoration:none;color:var(--fg);display:block;padding:.15rem .5rem;border-left:2px solid var(--line)}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+main{max-width:960px;min-width:0;flex:1;padding:2rem 0 3rem}
+h1{font-size:2.1rem;margin:0 0 .3rem}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);font-size:1.1rem;margin:0 0 2rem}
+h2{font-size:1.5rem;margin:3rem 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem;margin:2.2rem 0 .5rem;color:var(--accent)}
+p,ul,ol{margin:.6rem 0}
+li{margin:.25rem 0}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;overflow:auto;font:.88rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:.8rem 0}
+pre code{background:none;padding:0;font:inherit}
+figure{margin:1.2rem 0;text-align:center}
+figure a{display:inline-block;max-width:100%}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:.5rem}
+.note{background:var(--card);border-left:3px solid var(--accent);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin:1rem 0}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td:first-child{white-space:nowrap}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Содержание">
+<strong>Содержание</strong>
+<ol>
+<li><a href="#about">Что такое NemoAgent</a></li>
+<li><a href="#install">Установка</a></li>
+<li><a href="#first-run">Первый запуск</a></li>
+<li><a href="#features">Основные функции</a></li>
+<li class="sub"><a href="#chat">Чат и задачи</a></li>
+<li class="sub"><a href="#slash">Слэш-команды</a></li>
+<li class="sub"><a href="#files">Файлы</a></li>
+<li class="sub"><a href="#permissions">Разрешения</a></li>
+<li class="sub"><a href="#skills">Навыки</a></li>
+<li class="sub"><a href="#mcp">MCP</a></li>
+<li class="sub"><a href="#schedules">Расписание</a></li>
+<li class="sub"><a href="#memory">Память</a></li>
+<li class="sub"><a href="#secrets">Секреты</a></li>
+<li class="sub"><a href="#stats">Статистика</a></li>
+<li class="sub"><a href="#theme">Тема оформления</a></li>
+<li><a href="#update">Обновление</a></li>
+<li><a href="#commands">Полезные команды</a></li>
+<li><a href="#more">Где читать дальше</a></li>
+</ol>
+</nav>
+
+<main>
+<h1><span>nemo</span>agent: руководство</h1>
+<p class="lead">Короткий путь от установки до первой задачи в веб-интерфейсе. Скриншоты сняты на демонстрационном экземпляре с тестовым провайдером <code>mock</code>.</p>
+
+<h2 id="about">Что такое NemoAgent</h2>
+<p>NemoAgent — AI-агент для кода, написанный на Go. Он читает и редактирует файлы выбранной рабочей папки, запускает команды, подключает внешние MCP-серверы и навыки, умеет выполнять задачи по расписанию.</p>
+<p>Основной интерфейс — встроенный веб-интерфейс, который запускается командой <code>nemo server</code>. Те же возможности доступны из командной строки (<code>nemo run</code>) и через Telegram-бота.</p>
+
+<h2 id="install">Установка</h2>
+<p>Выберите один из вариантов: готовый архив или Docker-образ.</p>
+
+<h3>Архив релиза</h3>
+<ol>
+<li>Откройте <a href="https://github.com/nemoagent/releases/releases">github.com/nemoagent/releases/releases</a> и скачайте архив для своей платформы: <code>nemo-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.tar.gz</code> (Linux и macOS, amd64 и arm64). Рядом лежит файл <code>checksums.txt</code>.</li>
+<li>Проверьте контрольную сумму архива по <code>checksums.txt</code>, например <code>sha256sum -c checksums.txt --ignore-missing</code> (на macOS — <code>shasum -a 256 -c checksums.txt --ignore-missing</code>).</li>
+<li>Распакуйте и положите бинарник в <code>PATH</code>:</li>
+</ol>
+<pre><code>tar -xzf nemo-*.tar.gz
+sudo mv nemo /usr/local/bin/
+nemo --help</code></pre>
+
+<h3>Docker</h3>
+<p>Публичные образы релизов скачиваются без логина:</p>
+<table>
+<tr><th>Образ</th><th>Что внутри</th></tr>
+<tr><td><code>ghcr.io/nemoagent/releases</code></td><td>полный набор утилит (git, ripgrep, языковые серверы, клиенты БД и т. д.)</td></tr>
+<tr><td><code>ghcr.io/nemoagent/releases-minimal</code></td><td>тонкий runtime: агент, shell, curl, ripgrep</td></tr>
+<tr><td><code>ghcr.io/nemoagent/releases-services</code></td><td>полный набор плюс супервизор <code>process-compose</code>, Go и autobrowser</td></tr>
+</table>
+<pre><code>docker pull ghcr.io/nemoagent/releases:latest
+docker pull ghcr.io/nemoagent/releases-minimal:latest
+docker pull ghcr.io/nemoagent/releases-services:latest</code></pre>
+<p>Запуск через <code>docker compose</code> из репозитория с <code>compose.yaml</code> (подробности — в <code>docs/ru/docker.md</code>):</p>
+<pre><code>cp .env.example .env                        # API-ключ / NEMO_API_TOKEN
+docker compose run --rm -it nemo init       # только при первом запуске
+export NEMO_IMAGE=ghcr.io/nemoagent/releases:latest
+docker pull "$NEMO_IMAGE"
+docker compose up -d --no-build             # API + web UI на 127.0.0.1:8080</code></pre>
+
+<h2 id="first-run">Первый запуск и базовая настройка</h2>
+<ol>
+<li>Создайте конфигурацию мастером: <code>nemo init</code>. Он спросит провайдера (anthropic, openai, codex, openrouter, ollama) и при необходимости API-ключ, затем запишет файл <code>~/.config/nemo/config.yaml</code>. Без этого файла команды, запускающие агента, завершатся ошибкой <code>no config found — run nemo init</code>.</li>
+<li>Если у вас подписка, а не ключ, войдите через браузер: <code>nemo auth anthropic</code>, <code>nemo auth codex</code>, <code>nemo auth copilot</code> или <code>nemo auth xai</code>.</li>
+<li>Проверьте, что всё работает: <code>nemo models</code> (каталог моделей) и <code>nemo check</code> (найденные внешние утилиты).</li>
+<li>Запустите сервер из папки проекта и откройте <a href="http://localhost:9191">http://localhost:9191</a>:</li>
+</ol>
+<pre><code>cd ~/my-project
+nemo server</code></pre>
+<p>Адрес меняется настройкой <code>server.addr</code> в конфиге (по умолчанию <code>127.0.0.1:9191</code>).</p>
+
+<figure>
+<a href="img/01-main.png"><img src="img/01-main.png" loading="lazy" alt="Главный экран NemoAgent: боковая панель со списком сессий, кнопка «Новый», пустой чат"></a>
+<figcaption>Главный экран. Слева — сессии и кнопка «+ Новый» (выделена), внизу — кнопки окон и версия; сверху — выбор модели и режима.</figcaption>
+</figure>
+
+<h3>Подключение провайдера и выбор модели</h3>
+<ol>
+<li>Нажмите на имя модели в верхней панели (или введите <code>/models</code>).</li>
+<li>Для Anthropic, Codex, Copilot и xAI нажмите «Войти» и пройдите вход по подписке. Активный провайдер помечен «активен», провайдеры без учётных данных — «нет ключа».</li>
+<li>Выберите модель в списке. В открытом чате выбор сохраняется для этой сессии; до первого сообщения он меняет глобальную модель по умолчанию.</li>
+<li>Свои OpenAI- или Ollama-совместимые endpoint'ы добавляются внизу окна («Добавить провайдера»); ключ только записывается и не показывается.</li>
+</ol>
+<figure>
+<a href="img/02-models.png"><img src="img/02-models.png" loading="lazy" alt="Окно выбора модели со списком провайдеров и кнопками «Войти»"></a>
+<figcaption>Выбор модели. В демонстрации активен тестовый провайдер <code>mock</code>.</figcaption>
+</figure>
+
+<h3>Выбор рабочей папки</h3>
+<ol>
+<li>Нажмите «+ Новый» (или Ctrl+N).</li>
+<li>Введите путь к проекту или перейдите по папкам кликами; кнопка с папкой и плюсом создаёт новую папку.</li>
+<li>При желании задайте «Название проекта» (по умолчанию — имя папки).</li>
+<li>Нажмите «Выбрать директорию».</li>
+</ol>
+<p>Агент читает и редактирует файлы только в этой рабочей папке, а память и история привязаны именно к ней. Повторный выбор той же папки возвращает прежнюю сессию.</p>
+<figure>
+<a href="img/03-workspace.png"><img src="img/03-workspace.png" loading="lazy" alt="Окно «Новый чат» с выбором рабочей директории"></a>
+<figcaption>Окно «Новый чат»: путь, список вложенных папок и название проекта.</figcaption>
+</figure>
+
+<h2 id="features">Основные функции</h2>
+
+<h3 id="chat">Чат и задачи</h3>
+<p>Напишите задачу в поле ввода и нажмите Enter (Shift+Enter — новая строка). Сообщения пользователя и агента выделены цветом, под ответом показан расход токенов. Если отправить сообщение, пока агент работает, он прочитает его на следующем шаге; прервать ход можно кнопкой Stop. Режим агента выбирается выпадающим списком или командой <code>/mode</code>: <code>plan</code> — только план, без записи и shell.</p>
+<ol>
+<li>Откройте или создайте сессию в нужной папке.</li>
+<li>Введите задачу, например «Составь краткий план README для этого проекта».</li>
+<li>Следите за ответом; статус задачи виден справа вверху.</li>
+</ol>
+<figure>
+<a href="img/04-chat.png"><img src="img/04-chat.png" loading="lazy" alt="Чат с запросом пользователя и ответом ассистента"></a>
+<figcaption>Диалог в сессии <code>demo-project</code>. Тестовый провайдер всегда отвечает «Hello from mock provider.»; с настоящей моделью здесь будет полноценный ответ.</figcaption>
+</figure>
+
+<h3 id="slash">Слэш-команды</h3>
+<p>Введите <code>/</code> в поле ввода — появится палитра команд с описаниями. Часть команд:</p>
+<table>
+<tr><th>Команда</th><th>Действие</th></tr>
+<tr><td><code>/help</code></td><td>список команд</td></tr>
+<tr><td><code>/new</code>, <code>/clear</code></td><td>новый диалог, очистка сообщений</td></tr>
+<tr><td><code>/models</code></td><td>выбор модели</td></tr>
+<tr><td><code>/mode plan</code></td><td>режим планирования; <code>/mode off</code> сбрасывает режим</td></tr>
+<tr><td><code>/worktree &lt;имя&gt;</code></td><td>отдельный git worktree и дочерний чат</td></tr>
+<tr><td><code>/subchat &lt;имя&gt;</code></td><td>дочерний чат без git-изоляции</td></tr>
+<tr><td><code>/memory</code>, <code>/secrets</code>, <code>/mcp</code>, <code>/stats</code>, <code>/usage</code></td><td>открывают соответствующие окна</td></tr>
+<tr><td><code>/checkpoint</code>, <code>/compact</code>, <code>/review</code>, <code>/goal</code></td><td>чекпоинты, сжатие контекста, ревью кода, долгая цель</td></tr>
+</table>
+<p>Символ <code>@</code> подсказывает файлы рабочей папки и другие проектные чаты, <code>#</code> — пары «провайдер/модель».</p>
+<figure>
+<a href="img/05-slash.png"><img src="img/05-slash.png" loading="lazy" alt="Палитра слэш-команд над полем ввода"></a>
+<figcaption>Палитра слэш-команд: список прокручивается, команды фильтруются по мере ввода.</figcaption>
+</figure>
+
+<h3 id="files">Файлы</h3>
+<p>Вкладка «Файлы» в шапке — файловый менеджер рабочей папки: список слева, редактор справа.</p>
+<ol>
+<li>Откройте вкладку «Файлы».</li>
+<li>Выберите файл, чтобы открыть его; сохранение — кнопкой «Сохранить» или Ctrl+S.</li>
+<li>Кнопками на панели создайте файл или папку, загрузите файлы с компьютера, покажите скрытые файлы (значок глаза), перейдите «вверх» или обновите список.</li>
+</ol>
+<p>Картинки, PDF, HTML и Markdown открываются в просмотрщике; файлы можно перетаскивать на список для загрузки.</p>
+<figure>
+<a href="img/06-files.png"><img src="img/06-files.png" loading="lazy" alt="Вкладка «Файлы» с файлом README.md"></a>
+<figcaption>Файлы рабочей папки <code>demo-project</code>.</figcaption>
+</figure>
+
+<h3 id="permissions">Разрешения и подтверждения</h3>
+<p>Когда инструмент требует подтверждения (запись файла, запуск команды), интерфейс показывает баннер с действием и кнопками «Allow» и «Deny». «Allow» запоминается для того же действия в той же рабочей папке; «Deny» — нет.</p>
+<p>Постоянные правила задаются кнопкой с замком в шапке чата:</p>
+<ol>
+<li>Выберите режим: <code>default</code> (чтение разрешено, запись и запуск спрашивают), <code>yolo</code> или <code>strict</code>.</li>
+<li>Впишите разрешённые и запрещённые инструменты и шаблоны команд — по одному в строке.</li>
+<li>Нажмите «Сохранить»: правила запишутся в <code>&lt;рабочая папка&gt;/.nemo/permissions.yaml</code>.</li>
+</ol>
+<figure>
+<a href="img/07-permissions.png"><img src="img/07-permissions.png" loading="lazy" alt="Окно «Права рабочей директории» с режимом и списками разрешённых и запрещённых инструментов"></a>
+<figcaption>Права рабочей директории. Списки в скриншоте — пример заполнения.</figcaption>
+</figure>
+
+<h3 id="skills">Навыки</h3>
+<p>Навык — набор инструкций в файле <code>SKILL.md</code>, который агент загружает по необходимости. Формат совместим с навыками Claude Code и opencode.</p>
+<ol>
+<li>Откройте окно «Навыки» в боковой панели.</li>
+<li>Выберите область переключателей: эта директория или глобально.</li>
+<li>Включайте и выключайте навыки переключателями; «Перезагрузить» перечитывает список, «Новый навык» создаёт навык, «Импорт» загружает zip или tar.gz.</li>
+</ol>
+<figure>
+<a href="img/08-skills.png"><img src="img/08-skills.png" loading="lazy" alt="Окно «Доступные навыки» со списком навыков и переключателями"></a>
+<figcaption>Список доступных навыков с переключателями.</figcaption>
+</figure>
+
+<h3 id="mcp">MCP-серверы</h3>
+<p>MCP-серверы добавляют агенту внешние инструменты. Их можно прописать в конфиге (<code>mcp.servers</code>), добавить командой <code>nemo mcp</code> или через окно «MCP».</p>
+<ol>
+<li>Откройте окно «MCP» в боковой панели (или <code>/mcp</code>).</li>
+<li>Введите имя, выберите транспорт (stdio, sse или http) и команду либо URL.</li>
+<li>Нажмите «Добавить и подключить». Кнопка «Перезагрузить» переподключает серверы из конфига.</li>
+</ol>
+<figure>
+<a href="img/09-mcp.png"><img src="img/09-mcp.png" loading="lazy" alt="Окно «MCP серверы» с формой добавления сервера"></a>
+<figcaption>MCP-серверы: подключённых пока нет, ниже форма добавления.</figcaption>
+</figure>
+
+<h3 id="schedules">Расписание</h3>
+<p>Встроенный cron-планировщик работает внутри <code>nemo server</code>. Расписания создаёт сам агент инструментом <code>schedule_create</code>: опишите в чате, что и когда нужно выполнять. Окно «Расписания» показывает расписания проекта с cron-выражением и временем следующего запуска и позволяет включать, отключать и удалять их.</p>
+<figure>
+<a href="img/10-schedules.png"><img src="img/10-schedules.png" loading="lazy" alt="Окно «Расписания проекта» без расписаний"></a>
+<figcaption>Расписаний в демо-проекте пока нет.</figcaption>
+</figure>
+
+<h3 id="memory">Память</h3>
+<p>Агент сохраняет важные факты автоматически во время диалога. Окно «Память» (<code>/memory</code>) показывает сохранённые записи с типом и областью (глобальная или рабочей папки) и позволяет удалить лишнее.</p>
+<figure>
+<a href="img/11-memory.png"><img src="img/11-memory.png" loading="lazy" alt="Окно «Сохранённая память» без заметок"></a>
+<figcaption>Пустая память нового проекта.</figcaption>
+</figure>
+
+<h3 id="secrets">Секреты</h3>
+<p>Токены и ключи хранятся в файле <code>~/.config/nemo/secrets.env</code>, а не в переписке. Агент использует их как <code>$NAME</code> в командах и <code>${NAME}</code> в конфигурации MCP-серверов.</p>
+<ol>
+<li>Откройте окно «Секреты» (или <code>/secrets</code>).</li>
+<li>Введите имя (например, <code>GITHUB_TOKEN</code>) и значение, нажмите «Сохранить». Существующее имя перезаписывается.</li>
+</ol>
+<p>Значения только записываются и никогда не показываются. То же делает CLI: <code>nemo secret set NAME</code>, <code>nemo secret list</code>, <code>nemo secret rm NAME</code>.</p>
+<figure>
+<a href="img/12-secrets.png"><img src="img/12-secrets.png" loading="lazy" alt="Окно «Секреты» с формой имени и значения"></a>
+<figcaption>Форма секрета: имя и значение (поле скрытого ввода).</figcaption>
+</figure>
+
+<h3 id="stats">Статистика</h3>
+<p>Окно с иконкой молнии (или <code>/stats</code>) показывает счётчики локальной базы — сессии, задачи, сообщения, вызовы инструментов — и лимиты провайдеров. Вторая вкладка «Расход токенов» (<code>/usage</code>) — использование токенов по моделям.</p>
+<figure>
+<a href="img/13-stats.png"><img src="img/13-stats.png" loading="lazy" alt="Окно «Статистика провайдера» со счётчиками"></a>
+<figcaption>Статистика локальной базы демо-экземпляра.</figcaption>
+</figure>
+
+<h3 id="theme">Тема оформления</h3>
+<p>Кнопка с палитрой в нижней части боковой панели открывает выбор из десяти тем: пять тёмных (Noir — по умолчанию, Forest, Midnight, Ember, Graphite) и пять светлых (Mint, Cream, Sand, Sky, Rose). Выбор запоминается в браузере.</p>
+<figure>
+<a href="img/14-theme.png"><img src="img/14-theme.png" loading="lazy" alt="Меню выбора темы оформления; выбрана тема Cream"></a>
+<figcaption>Выбор темы. На остальных скриншотах руководства использована светлая тема Cream.</figcaption>
+</figure>
+
+<h2 id="update">Обновление</h2>
+<h3>Из командной строки</h3>
+<pre><code>nemo update --check    # сообщить, есть ли более новый релиз
+nemo update            # скачать и установить его</code></pre>
+<p>Команда анонимно скачивает релиз с github.com/nemoagent/releases, проверяет архив по <code>checksums.txt</code> и заменяет запущенный бинарник. После этого перезапустите <code>nemo server</code>. В Docker и на Windows команда недоступна.</p>
+
+<h3>Из веб-интерфейса</h3>
+<ol>
+<li>Когда выходит новый релиз, в правом нижнем углу появляется уведомление с текущей и новой версией.</li>
+<li>«Что нового» открывает страницу релиза, «Скрыть» убирает уведомление для этой версии.</li>
+<li>«Обновить» скачивает сборку, проверяет её по <code>checksums.txt</code> и перезапускает сервер; страница сама перезагрузится. Пока агент работает, кнопка заблокирована.</li>
+</ol>
+<figure>
+<a href="img/15-update.png"><img src="img/15-update.png" loading="lazy" alt="Уведомление о новой версии 0.100.5 с кнопками «Что нового», «Обновить» и «Скрыть»"></a>
+<figcaption>Уведомление об обновлении (для скриншота ответ сервера подменён: версии в нём условные).</figcaption>
+</figure>
+
+<h3>В Docker</h3>
+<p>Бинарник принадлежит образу, поэтому вместо кнопки интерфейс показывает команду обновления. Подставьте нужную версию вместо <code>&lt;версия&gt;</code>:</p>
+<pre><code>NEMO_IMAGE=ghcr.io/nemoagent/releases:&lt;версия&gt; docker compose pull &amp;&amp; NEMO_IMAGE=ghcr.io/nemoagent/releases:&lt;версия&gt; docker compose up -d</code></pre>
+
+<h2 id="commands">Полезные команды</h2>
+<table>
+<tr><th>Команда</th><th>Описание</th></tr>
+<tr><td><code>nemo init</code></td><td>создать конфигурацию</td></tr>
+<tr><td><code>nemo server</code></td><td>запустить HTTP-сервер со встроенным веб-интерфейсом</td></tr>
+<tr><td><code>nemo run "задача"</code></td><td>разовая задача: печатает ответ и завершается</td></tr>
+<tr><td><code>nemo auth &lt;провайдер&gt;</code></td><td>вход по подписке (anthropic, codex, copilot, xai)</td></tr>
+<tr><td><code>nemo models</code></td><td>провайдеры и доступные модели</td></tr>
+<tr><td><code>nemo model</code></td><td>показать или задать активную модель</td></tr>
+<tr><td><code>nemo check</code></td><td>проверить наличие внешних утилит</td></tr>
+<tr><td><code>nemo mcp</code></td><td>управление MCP-серверами</td></tr>
+<tr><td><code>nemo skills</code></td><td>управление встроенными навыками</td></tr>
+<tr><td><code>nemo secret</code></td><td>секреты для команд и MCP-серверов (<code>set</code>, <code>list</code>, <code>rm</code>)</td></tr>
+<tr><td><code>nemo task</code></td><td>управление задачами</td></tr>
+<tr><td><code>nemo stats</code></td><td>лимиты и информация об аккаунтах провайдеров</td></tr>
+<tr><td><code>nemo usage</code></td><td>записанный расход токенов по моделям</td></tr>
+<tr><td><code>nemo lsp</code></td><td>управление LSP-серверами</td></tr>
+<tr><td><code>nemo telegram</code></td><td>запустить Telegram-бота</td></tr>
+<tr><td><code>nemo update [--check]</code></td><td>проверить и установить новый релиз</td></tr>
+<tr><td><code>nemo version</code></td><td>версия и сведения о сборке</td></tr>
+<tr><td><code>nemo debug</code></td><td>диагностика</td></tr>
+<tr><td><code>nemo reset</code></td><td>удалить все сессии, задачи, сообщения и служебные данные (осторожно)</td></tr>
+<tr><td><code>nemo completion</code></td><td>скрипт автодополнения для оболочки</td></tr>
+</table>
+<p>Справка по любой команде: <code>nemo &lt;команда&gt; --help</code>.</p>
+
+<h2 id="more">Где читать дальше</h2>
+<p>Подробная документация лежит в каталоге <code>docs/ru</code> (английская версия — <code>docs/en</code>). Темы:</p>
+<ul>
+<li><code>quickstart</code> — быстрый старт;</li>
+<li><code>web-ui</code> — веб-интерфейс целиком;</li>
+<li><code>configuration</code> — справочник по конфигурации;</li>
+<li><code>providers</code> — провайдеры, подписки и несколько аккаунтов;</li>
+<li><code>skills</code>, <code>mcp</code>, <code>snippets</code>, <code>hooks</code> — расширение агента;</li>
+<li><code>schedule</code> и <code>jobs</code> — расписания и фоновые задания;</li>
+<li><code>secrets</code> — секреты;</li>
+<li><code>usage</code> — статистика токенов;</li>
+<li><code>docker</code> — образы и запуск в контейнере;</li>
+<li><code>telegram</code> — Telegram-бот;</li>
+<li><code>api</code>, <code>architecture</code>, <code>debug</code>, <code>development</code> — для интеграторов и разработчиков.</li>
+</ul>
+
+<footer>Лицензия: бесплатно для личного и внутреннего использования, см. LICENSE.</footer>
+</main>
+</div>
+</body>
+</html>
